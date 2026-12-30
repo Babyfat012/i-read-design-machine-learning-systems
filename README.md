@@ -66,6 +66,19 @@ Thời gian trả lời một giao dịch, đo 500 lần trên laptop, gửi l�
 
 Chấm một giao dịch là việc rất nhỏ, nên chi phí chia việc cho 6 nhân lớn hơn phần thời gian tiết kiệm được.
 
+## Theo dõi drift
+
+`src/drift.py` so từng cột của dữ liệu mới với dữ liệu train bằng KS (0 là giống hệt, 1 là khác hoàn toàn), lệch quá 0,1 thì báo. Mức 0,1 là tự chọn.
+
+| Dữ liệu mới | Số cột lệch |
+|---|---|
+| Nửa còn lại của train | 0 |
+| Giả lập số tiền gấp 3 | 1 (`Amount`) |
+| Validation, muộn hơn train | 15 |
+
+- **Dữ liệu lệch không có nghĩa là mô hình hỏng:** khi số tiền gấp 3, mô hình vẫn bắt 45/57 vụ, báo nhầm 27 so với 29.
+- **Hạn chế:** chỉ nhìn đầu vào nên có thể bỏ sót concept drift, khi kẻ gian đổi chiêu mà giao dịch trông vẫn bình thường. Hệ thống thật cần chấm lại mô hình trên các vụ đã xác minh.
+
 ## Chạy lại
 
 Tải dữ liệu về `data/creditcard.csv`, rồi:
@@ -79,4 +92,6 @@ uv run python src/save_model.py   # lưu mô hình cho API
 uv run uvicorn api:app --app-dir src   # chạy API, thử ở http://127.0.0.1:8000/docs
 uv run pytest                     # cần model.joblib
 uv run python src/latency.py      # đo p50, p99
+uv run python src/drift.py        # cảnh báo drift
+uv run python src/drift_model.py  # mô hình khi số tiền gấp 3
 ```
