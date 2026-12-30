@@ -53,6 +53,19 @@ Chạy một lần, sau khi đã chốt mô hình và ngưỡng.
 - Recall gần bằng validation, chênh lệch nằm trong mức dao động (khoảng ±12% với 74 vụ).
 - Nếu không có mô hình, 74 vụ gây thiệt hại 148 triệu; dùng mô hình còn 35,25 triệu, giảm khoảng 76% (theo chi phí giả định).
 
+## API
+
+`POST /predict` nhận một giao dịch, trả về xác suất gian lận và có báo hay không. Dữ liệu sai (số tiền âm, thiếu cột) bị từ chối với mã 422.
+
+Thời gian trả lời một giao dịch, đo 500 lần trên laptop, gửi lần lượt và chưa tính mạng:
+
+| Số nhân CPU mỗi giao dịch | p50 | p99 |
+|---|---|---|
+| 6 | 14,0 ms | 15,6 ms |
+| **1 (đang dùng)** | **4,3 ms** | **6,3 ms** |
+
+Chấm một giao dịch là việc rất nhỏ, nên chi phí chia việc cho 6 nhân lớn hơn phần thời gian tiết kiệm được.
+
 ## Chạy lại
 
 Tải dữ liệu về `data/creditcard.csv`, rồi:
@@ -62,4 +75,8 @@ uv sync
 uv run python src/compare.py      # so sánh mô hình
 uv run python src/threshold.py    # chọn ngưỡng theo chi phí
 uv run python src/final_test.py   # chấm trên tập test
+uv run python src/save_model.py   # lưu mô hình cho API
+uv run uvicorn api:app --app-dir src   # chạy API, thử ở http://127.0.0.1:8000/docs
+uv run pytest                     # cần model.joblib
+uv run python src/latency.py      # đo p50, p99
 ```
