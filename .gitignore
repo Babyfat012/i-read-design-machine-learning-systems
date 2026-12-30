@@ -1,0 +1,15 @@
+# Dữ liệu, mô hình, sách
+data/
+*.pdf
+*.joblib
+*.pkl
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Ghi chú cá nhân
+CLAUDE.md
+docs/
