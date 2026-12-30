@@ -2,6 +2,14 @@
 
 Phân loại một giao dịch là gian lận hay không, trả về xác suất, rồi đặt ngưỡng để báo.
 
+Dự án thực hành khi đọc sách [*Designing Machine Learning Systems*](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/) (Chip Huyen, O'Reilly, 2022).
+
+| Phần sách | Áp dụng trong repo |
+|---|---|
+| Chương 4: dữ liệu train, mất cân bằng | `src/baseline.py`, `src/train.py` |
+| Chương 5: feature, data leakage | `src/leakage.py`, `src/time_split.py` |
+| Chương 6: chọn và đánh giá mô hình | `src/compare.py`, `src/threshold.py`, `src/final_test.py` |
+
 ## Dữ liệu và hạn chế
 
 [Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud): 284.807 giao dịch trong 2 ngày, 492 vụ gian lận (0,17%). Sau khi bỏ 1.081 dòng trùng còn 283.726 giao dịch, 473 vụ.
