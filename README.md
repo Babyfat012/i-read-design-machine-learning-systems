@@ -92,6 +92,13 @@ So mô hình cũ (train trên 40% dữ liệu sớm nhất) với mô hình mớ
 - **A/B test giả lập 1.000 lần (cùng ngưỡng 0,11):** mô hình mới chỉ thắng 60% số lần, trong khi mô hình cũ đấu với chính nó thắng 50%. Với 57 vụ gian lận, một lần A/B test gần như tung đồng xu.
 - **Nếu triển khai:** chạy shadow để gom thêm vụ gian lận, rồi canary, tăng dần tỷ lệ giao dịch.
 
+## Pipeline PySpark
+
+`src/spark_pipeline.py` viết lại bước bỏ dòng trùng, lọc và đếm gian lận theo giờ bằng PySpark, rồi kiểm tra kết quả khớp với pandas. Chạy trên một laptop (`local[4]`); dữ liệu này nhỏ, pandas đã đủ, nên phần này là để học Spark.
+
+- **Shuffle:** đếm theo giờ phải gom dữ liệu giữa các partition. Nhờ đếm trước ở từng partition, chỉ cần gửi 51 dòng thay vì 284.807.
+- **Data skew:** chia 8 partition theo `Class` thì một partition ôm 283.253 trên 283.726 dòng.
+
 ## Chạy lại
 
 Tải dữ liệu về `data/creditcard.csv`, rồi:
@@ -108,4 +115,5 @@ uv run python src/latency.py      # đo p50, p99
 uv run python src/drift.py        # cảnh báo drift
 uv run python src/drift_model.py  # mô hình khi số tiền gấp 3
 uv run python src/ab_test.py      # so mô hình cũ và mới
+uv run python src/spark_pipeline.py  # cần Java 17
 ```
