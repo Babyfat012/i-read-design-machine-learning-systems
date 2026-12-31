@@ -9,6 +9,10 @@ Dự án thực hành khi đọc sách [*Designing Machine Learning Systems*](ht
 | Chương 4: dữ liệu train, mất cân bằng | `src/baseline.py`, `src/train.py` |
 | Chương 5: feature, data leakage | `src/leakage.py`, `src/time_split.py` |
 | Chương 6: chọn và đánh giá mô hình | `src/compare.py`, `src/threshold.py`, `src/final_test.py` |
+| Chương 7: phục vụ dự đoán | `src/save_model.py`, `src/api.py`, `src/latency.py` |
+| Chương 8: drift và giám sát | `src/drift.py`, `src/drift_model.py` |
+| Chương 9: train lại, thử nghiệm trên thực tế | `src/ab_test.py` |
+| Ngoài sách | `src/spark_pipeline.py`, `src/cluster.py`, `src/regression.py` |
 
 ## Dữ liệu và hạn chế
 
@@ -99,6 +103,27 @@ So mô hình cũ (train trên 40% dữ liệu sớm nhất) với mô hình mớ
 - **Shuffle:** đếm theo giờ phải gom dữ liệu giữa các partition. Nhờ đếm trước ở từng partition, chỉ cần gửi 51 dòng thay vì 284.807.
 - **Data skew:** chia 8 partition theo `Class` thì một partition ôm 283.253 trên 283.726 dòng.
 
+## Phân cụm và dự đoán số tiền
+
+**K-means, 6 nhóm, không dùng `Class`:** tỷ lệ gian lận chung là 0,20%.
+
+| | Nhóm có tỷ lệ gian lận cao nhất |
+|---|---|
+| Chưa scale | 0,41% |
+| Đã scale | 81,48% (176 trên 216 giao dịch) |
+
+K = 6 được chọn sau khi đã xem đáp án, và 1 trong 6 lần thử hạt giống ngẫu nhiên không ra nhóm này. Kết quả chỉ nên dùng để gợi ý giao dịch cần kiểm tra.
+
+**Dự đoán `Amount` từ V1–V28, chấm trên validation:**
+
+| | MAE | RMSE |
+|---|---|---|
+| Luôn đoán trung bình | 109,2 | 263,9 |
+| Linear regression | 24,6 | 102,6 |
+| Linear regression, ép số âm về 0 | 20,9 | 98,6 |
+
+RMSE cao hơn MAE nhiều vì có một số ít lần đoán lệch rất xa, lần nặng nhất lệch khoảng 7.600.
+
 ## Chạy lại
 
 Tải dữ liệu về `data/creditcard.csv`, rồi:
@@ -116,4 +141,6 @@ uv run python src/drift.py        # cảnh báo drift
 uv run python src/drift_model.py  # mô hình khi số tiền gấp 3
 uv run python src/ab_test.py      # so mô hình cũ và mới
 uv run python src/spark_pipeline.py  # cần Java 17
+uv run python src/cluster.py      # phân cụm
+uv run python src/regression.py   # dự đoán số tiền
 ```
