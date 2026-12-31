@@ -79,6 +79,19 @@ Chấm một giao dịch là việc rất nhỏ, nên chi phí chia việc cho 6
 - **Dữ liệu lệch không có nghĩa là mô hình hỏng:** khi số tiền gấp 3, mô hình vẫn bắt 45/57 vụ, báo nhầm 27 so với 29.
 - **Hạn chế:** chỉ nhìn đầu vào nên có thể bỏ sót concept drift, khi kẻ gian đổi chiêu mà giao dịch trông vẫn bình thường. Hệ thống thật cần chấm lại mô hình trên các vụ đã xác minh.
 
+## Train lại và A/B test
+
+So mô hình cũ (train trên 40% dữ liệu sớm nhất) với mô hình mới (60%), chấm trên validation:
+
+| So sánh | Mô hình cũ | Mô hình mới |
+|---|---|---|
+| Cùng ngưỡng 0,11 | 27,60 triệu | 25,45 triệu |
+| Mỗi mô hình một ngưỡng tốt nhất | 25,50 triệu | 25,45 triệu |
+
+- **Kết luận:** chưa đủ bằng chứng để thay. Ngưỡng 0,11 vốn được chọn cho mô hình mới; so công bằng thì hai bên gần bằng nhau, kể cả khi train lại với 2 hạt giống ngẫu nhiên khác.
+- **A/B test giả lập 1.000 lần (cùng ngưỡng 0,11):** mô hình mới chỉ thắng 60% số lần, trong khi mô hình cũ đấu với chính nó thắng 50%. Với 57 vụ gian lận, một lần A/B test gần như tung đồng xu.
+- **Nếu triển khai:** chạy shadow để gom thêm vụ gian lận, rồi canary, tăng dần tỷ lệ giao dịch.
+
 ## Chạy lại
 
 Tải dữ liệu về `data/creditcard.csv`, rồi:
@@ -94,4 +107,5 @@ uv run pytest                     # cần model.joblib
 uv run python src/latency.py      # đo p50, p99
 uv run python src/drift.py        # cảnh báo drift
 uv run python src/drift_model.py  # mô hình khi số tiền gấp 3
+uv run python src/ab_test.py      # so mô hình cũ và mới
 ```
